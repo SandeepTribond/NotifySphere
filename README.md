@@ -2,9 +2,9 @@
 
 > 📖 **Full setup guide:** [notifysphere.net/docs/react-native](https://notifysphere.net/docs/react-native?utm_source=npm&utm_medium=readme) · Free up to 1,000 monthly active users at [notifysphere.net](https://notifysphere.net/?utm_source=npm&utm_medium=readme)
 
-A React Native push notification SDK built on Firebase Cloud Messaging (FCM) and Notifee. Handles delivery tracking, press tracking, user segmentation via tags, and rich notifications — with full Android and iOS support.
+A React Native push notification SDK built on Firebase Cloud Messaging (FCM) and Notifee. Handles delivery tracking, press tracking, user segmentation via tags, and rich notifications, with full Android and iOS support.
 
-This SDK is part of [NotifySphere](https://notifysphere.net) — a unified engagement platform combining push notifications, WhatsApp Business API messaging, in-app support, and mobile attribution (TrackerLink deep linking) in one dashboard.
+This SDK is part of [NotifySphere](https://notifysphere.net), a unified engagement platform combining push notifications, WhatsApp Business API messaging, in-app support, and mobile attribution (TrackerLink deep linking) in one dashboard.
 
 ---
 
@@ -27,13 +27,13 @@ This SDK is part of [NotifySphere](https://notifysphere.net) — a unified engag
 ## Features
 
 - ✅ Foreground, background, and terminated-state notification handling
-- ✅ Delivery confirmation API — fires in all three app states
+- ✅ Delivery confirmation API: fires in all three app states
 - ✅ Press / click tracking API
-- ✅ Smart re-registration — only calls the API when FCM token or user details change
+- ✅ Smart re-registration: only calls the API when FCM token or user details change
 - ✅ Automatic FCM token refresh handling
 - ✅ User segmentation via custom tags
-- ✅ Campaign event tracking — attribute conversions (bookings, purchases, sign-ups) back to a campaign
-- ✅ Rich notifications — images, custom sounds, action buttons
+- ✅ Campaign event tracking: attribute conversions (bookings, purchases, sign-ups) back to a campaign
+- ✅ Rich notifications: images, custom sounds, action buttons
 - ✅ Bearer token authentication on all API calls
 - ✅ Full TypeScript support
 - ✅ Android & iOS
@@ -50,19 +50,19 @@ This SDK is part of [NotifySphere](https://notifysphere.net) — a unified engag
 
 ## Installation
 
-### Step 1 — Install the package and peer dependencies
+### Step 1: Install the package and peer dependencies
 
 ```bash
 npm install react-native-notify-sphere
 
-# Peer dependencies (native — must be installed in your app)
+# Peer dependencies (native, must be installed in your app)
 npm install @react-native-firebase/app
 npm install @react-native-firebase/messaging
 npm install @notifee/react-native
 npm install @react-native-async-storage/async-storage
 ```
 
-### Step 2 — iOS: install pods
+### Step 2: install iOS pods
 
 ```bash
 cd ios && pod install && cd ..
@@ -180,14 +180,14 @@ Go to **Target → Signing & Capabilities → + Capability** and add:
 ## Usage
 
 You need two things from your NotifySphere dashboard before you start:
-- **App ID** — identifies your application
-- **API Token** — authenticates all requests to the NotifySphere API
+- **App ID**: identifies your application
+- **API Token**: authenticates all requests to the NotifySphere API
 
-### `index.js` — register the background handler
+### `index.js`: register the background handler
 
-> ⚠️ **Critical:** `setBackgroundHandler()` MUST be called **synchronously at the top of `index.js`**, before `AppRegistry.registerComponent()`. Do **not** wrap it in `AsyncStorage.getItem().then(...)`, `setTimeout`, `Promise.then(...)`, or any other async callback. Firebase requires the background handler to be registered at module-evaluation time — otherwise notifications delivered while the app is in the background or killed will be dropped because no handler exists yet when the headless JS task starts.
+> ⚠️ **Critical:** `setBackgroundHandler()` MUST be called **synchronously at the top of `index.js`**, before `AppRegistry.registerComponent()`. Do **not** wrap it in `AsyncStorage.getItem().then(...)`, `setTimeout`, `Promise.then(...)`, or any other async callback. Firebase requires the background handler to be registered at module-evaluation time, otherwise notifications delivered while the app is in the background or killed will be dropped because no handler exists yet when the headless JS task starts.
 
-Pass `appId` and `apiKey` here so the SDK can build the delivery URL and authenticate the receipt even when the app is launched from a killed state (in that case `initialize()` from `App.tsx` hasn't run yet). The `subscription_id` is loaded automatically from AsyncStorage inside the handler — you don't need to pass it.
+Pass `appId` and `apiKey` here so the SDK can build the delivery URL and authenticate the receipt even when the app is launched from a killed state (in that case `initialize()` from `App.tsx` hasn't run yet). The `subscription_id` is loaded automatically from AsyncStorage inside the handler, you don't need to pass it.
 
 ```js
 import { AppRegistry } from 'react-native';
@@ -196,7 +196,7 @@ import { name as appName } from './app.json';
 import NotifySphere from 'react-native-notify-sphere';
 import { APP_ID, API_TOKEN } from './src/App';
 
-// ✅ Synchronous and at the top — before AppRegistry.registerComponent.
+// ✅ Synchronous and at the top: before AppRegistry.registerComponent.
 NotifySphere.setBackgroundHandler({
   appId: APP_ID,
   apiKey: API_TOKEN,
@@ -205,19 +205,19 @@ NotifySphere.setBackgroundHandler({
 AppRegistry.registerComponent(appName, () => App);
 ```
 
-❌ **Do NOT do this** — it breaks background and terminated-state delivery receipts because the handler isn't registered when the message arrives:
+❌ **Do NOT do this**: it breaks background and terminated-state delivery receipts because the handler isn't registered when the message arrives:
 
 ```js
-// ❌ BROKEN — handler is registered asynchronously, too late for FCM
+// ❌ BROKEN, handler is registered asynchronously, too late for FCM
 AsyncStorage.getItem(STORAGE_KEY).then((subscriptionId) => {
   NotifySphere.setBackgroundHandler({ apiKey: API_TOKEN, subscriptionId });
 });
 AppRegistry.registerComponent(appName, () => App);
 ```
 
-### `App.tsx` — initialize and listen
+### `App.tsx`: initialize and listen
 
-> Export `APP_ID` and `API_TOKEN` from this file so `index.js` can import them for `setBackgroundHandler()`. Keep them in one place — it prevents drift between the two entry points.
+> Export `APP_ID` and `API_TOKEN` from this file so `index.js` can import them for `setBackgroundHandler()`. Keep them in one place, it prevents drift between the two entry points.
 
 ```tsx
 import { useEffect } from 'react';
@@ -231,7 +231,7 @@ const PUSH_TYPE = Platform.OS === 'android' ? 'AndroidPush' : 'IOSPush';
 export default function App() {
   useEffect(() => {
     const init = async () => {
-      // Safe to call on every app open — only hits the registration API
+      // Safe to call on every app open, only hits the registration API
       // when the FCM token or user details have changed.
       const subscriptionId = await NotifySphere.initialize({
         applicationUserId: 123,   // your internal user ID
@@ -240,7 +240,7 @@ export default function App() {
         apiKey: API_TOKEN,
         name: 'John Doe',
         email: 'john@example.com',
-        phone: '9876543210',      // string — preserves leading zeros
+        phone: '9876543210',      // string, preserves leading zeros
         lat: '26.9124',
         long: '75.7873',
         city: 'Jaipur',
@@ -269,7 +269,7 @@ export default function App() {
       console.log('Notification event:', type, notification);
 
       if (type === 'press' || type === 'opened' || type === 'initial') {
-        // User tapped the notification — navigate, show modal, etc.
+        // User tapped the notification, navigate, show modal, etc.
       }
 
       if (type === 'received') {
@@ -277,7 +277,7 @@ export default function App() {
       }
     });
 
-    // Clean up listeners on unmount (local only — use logout() on sign-out)
+    // Clean up listeners on unmount (local only, use logout() on sign-out)
     return () => NotifySphere.destroy();
   }, []);
 }
@@ -287,7 +287,7 @@ export default function App() {
 
 ### Sign-out and account switching
 
-The device's push subscription is linked server-side to the `applicationUserId` it was registered with. `destroy()` only removes local listeners — it does **not** unlink the device. If a second user signs in on the same device without a `logout()` first, the device can keep receiving the first user's pushes and segment/tag targeting.
+The device's push subscription is linked server-side to the `applicationUserId` it was registered with. `destroy()` only removes local listeners, it does **not** unlink the device. If a second user signs in on the same device without a `logout()` first, the device can keep receiving the first user's pushes and segment/tag targeting.
 
 Call `logout()` on sign-out, then `initialize()` with the new user on sign-in:
 
@@ -331,7 +331,7 @@ What `logout()` does:
 
 ## Upgrading from earlier versions
 
-> ⚠️ **`npm update` alone is NOT enough.** You must also edit two files in your own app: `index.js` and `App.tsx`. The npm package only ships the SDK source — it cannot modify your application's entry point.
+> ⚠️ **`npm update` alone is NOT enough.** You must also edit two files in your own app: `index.js` and `App.tsx`. The npm package only ships the SDK source, it cannot modify your application's entry point.
 
 ### Why you have to edit `index.js` manually
 
@@ -346,15 +346,15 @@ your-app/
         └── lib/...                       ← only this gets updated by npm
 ```
 
-The `example/index.js` you see in this repo is reference documentation — your actual `index.js` is a copy you maintain in your own app.
+The `example/index.js` you see in this repo is reference documentation, your actual `index.js` is a copy you maintain in your own app.
 
 ### Migrating to v1.2.3+
 
 If you're upgrading from v1.2.0 / v1.2.1 / v1.2.2, do this:
 
-**Step 1 — `npm install react-native-notify-sphere@latest`**
+**Step 1: `npm install react-native-notify-sphere@latest`**
 
-**Step 2 — Edit your `index.js`.** Remove any async wrapping (`AsyncStorage.getItem().then(...)`, `setTimeout`, etc.) around `setBackgroundHandler()`, and add `appId` to the config:
+**Step 2: Edit your `index.js`.** Remove any async wrapping (`AsyncStorage.getItem().then(...)`, `setTimeout`, etc.) around `setBackgroundHandler()`, and add `appId` to the config:
 
 ```diff
   import { AppRegistry } from 'react-native';
@@ -373,7 +373,7 @@ If you're upgrading from v1.2.0 / v1.2.1 / v1.2.2, do this:
 -     subscriptionId: subscriptionId ?? undefined,
 -   });
 - });
-+ // Must be synchronous and at the top — before AppRegistry.registerComponent.
++ // Must be synchronous and at the top, before AppRegistry.registerComponent.
 + NotifySphere.setBackgroundHandler({
 +   appId: APP_ID,
 +   apiKey: API_TOKEN,
@@ -382,7 +382,7 @@ If you're upgrading from v1.2.0 / v1.2.1 / v1.2.2, do this:
   AppRegistry.registerComponent(appName, () => App);
 ```
 
-**Step 3 — Edit your `App.tsx`.** Export `APP_ID` so `index.js` can import it (you were probably already exporting `API_TOKEN`):
+**Step 3: Edit your `App.tsx`.** Export `APP_ID` so `index.js` can import it (you were probably already exporting `API_TOKEN`):
 
 ```diff
 - const APP_ID = 'your-notifysphere-app-id';
@@ -390,7 +390,7 @@ If you're upgrading from v1.2.0 / v1.2.1 / v1.2.2, do this:
   export const API_TOKEN = 'your-api-token';
 ```
 
-**Step 4 — Verify your backend sends data-only FCM payloads.** This was already required, but it's the #1 cause of "delivery receipt works in foreground only." See [FCM Payload Format](#fcm-payload-format).
+**Step 4: Verify your backend sends data-only FCM payloads.** This was already required, but it's the #1 cause of "delivery receipt works in foreground only." See [FCM Payload Format](#fcm-payload-format).
 
 ### Why both `index.js` and the FCM payload matter
 
@@ -408,9 +408,9 @@ All three need to be correct for the delivery confirmation API to fire in every 
 
 ### `NotifySphere.initialize(config)`
 
-Initialises the SDK, registers the device with the NotifySphere server, and sets up notification listeners. Safe to call on every app open — the registration API is only called when the FCM token or user details have changed since the last run.
+Initialises the SDK, registers the device with the NotifySphere server, and sets up notification listeners. Safe to call on every app open, the registration API is only called when the FCM token or user details have changed since the last run.
 
-**Returns:** `Promise<string | undefined>` — the `subscription_id` assigned by the server.
+**Returns:** `Promise<string | undefined>`, the `subscription_id` assigned by the server.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -435,17 +435,17 @@ Initialises the SDK, registers the device with the NotifySphere server, and sets
 
 ### `NotifySphere.setBackgroundHandler(config?)`
 
-Registers Firebase and Notifee background/terminated-state handlers. **Must be called synchronously in `index.js`** before `AppRegistry.registerComponent()` — see the warning in the [Usage](#indexjs--register-the-background-handler) section.
+Registers Firebase and Notifee background/terminated-state handlers. **Must be called synchronously in `index.js`** before `AppRegistry.registerComponent()`, see the warning in the [Usage](#indexjs-register-the-background-handler) section.
 
-When the app is **terminated**, `initialize()` never runs, so any config you passed there is not available. Pass `appId` and `apiKey` here so the SDK can derive the default `deliveryUrl` (`${baseUrl}${appId}/delivery/confirm`) and authenticate the receipt. The `subscription_id` is read from AsyncStorage inside the handler automatically — passing it explicitly is optional.
+When the app is **terminated**, `initialize()` never runs, so any config you passed there is not available. Pass `appId` and `apiKey` here so the SDK can derive the default `deliveryUrl` (`${baseUrl}${appId}/delivery/confirm`) and authenticate the receipt. The `subscription_id` is read from AsyncStorage inside the handler automatically, passing it explicitly is optional.
 
 | Field | Type | Description |
 |---|---|---|
-| `appId` | `string` | Your NotifySphere App ID — used to derive the default `deliveryUrl` when the app starts from a killed state (highly recommended) |
-| `apiKey` | `string` | Bearer token — required for authenticated delivery receipts in background/terminated state |
+| `appId` | `string` | Your NotifySphere App ID, used to derive the default `deliveryUrl` when the app starts from a killed state (highly recommended) |
+| `apiKey` | `string` | Bearer token, required for authenticated delivery receipts in background/terminated state |
 | `baseUrl` | `string` | Override the API base URL (optional, defaults to the hosted service) |
-| `deliveryUrl` | `string` | Override the full delivery-confirmation URL (optional — only needed if your endpoint doesn't follow the default `{baseUrl}{appId}/delivery/confirm` pattern) |
-| `subscriptionId` | `string` | Persisted subscription ID (optional — automatically loaded from AsyncStorage inside the handler if omitted) |
+| `deliveryUrl` | `string` | Override the full delivery-confirmation URL (optional, only needed if your endpoint doesn't follow the default `{baseUrl}{appId}/delivery/confirm` pattern) |
+| `subscriptionId` | `string` | Persisted subscription ID (optional, automatically loaded from AsyncStorage inside the handler if omitted) |
 | `debug` | `boolean` | Enable verbose `[NotifySphere]` logs in the background/terminated context (default: `false`) |
 
 ---
@@ -472,7 +472,7 @@ NotifySphere.onNotification((notification, type) => {
 
 ### `NotifySphere.updateTags(params)`
 
-Updates user tags without re-registering the device. `appId` is optional — falls back to the value passed in `initialize()`.
+Updates user tags without re-registering the device. `appId` is optional, falls back to the value passed in `initialize()`.
 
 ```ts
 await NotifySphere.updateTags({
@@ -495,13 +495,13 @@ await NotifySphere.updateTags({
 
 Posts a campaign conversion event to the NotifySphere platform. Use this to attribute in-app actions (bookings, purchases, sign-ups, etc.) back to the campaign that drove the user to your app.
 
-The `subscription_id` is read automatically from the value stored by `initialize()`. `ns_click` is optional — pass it when it is available from a campaign deep-link. The optional `data` object carries arbitrary event metadata such as revenue, quantity, or order IDs.
+The `subscription_id` is read automatically from the value stored by `initialize()`. `ns_click` is optional, pass it when it is available from a campaign deep-link. The optional `data` object carries arbitrary event metadata such as revenue, quantity, or order IDs.
 
 ```ts
 await NotifySphere.postEvent({
   event: 'booking',
-  nsClick: 'abc123',          // optional — from deep-link query param ns_click
-  data: {                     // optional — event-specific metadata
+  nsClick: 'abc123',          // optional, from deep-link query param ns_click
+  data: {                     // optional, event-specific metadata
     revenue: 2500,
     quantity: 2,
     tax: 450,
@@ -517,7 +517,7 @@ await NotifySphere.postEvent({
 | `data` | `Record<string, unknown>` | | Arbitrary event metadata (revenue, quantity, order IDs, etc.) |
 | `appId` | `string` | | Defaults to the `appId` passed in `initialize()` |
 
-**Returns:** `Promise<unknown>` — the server response body, or `null` on error.
+**Returns:** `Promise<unknown>`, the server response body, or `null` on error.
 
 > **Note:** `initialize()` must have been called at least once before `postEvent()` so that the SDK has a `subscription_id` to include in the request.
 
@@ -536,13 +536,13 @@ await NotifySphere.logout();
 | `deleteToken` | `boolean` | | Delete the FCM token so the next sign-in registers a fresh one. Default `true` |
 | `appId` | `string` | | Defaults to the `appId` passed in `initialize()` |
 
-**Returns:** `Promise<void>` — never rejects; errors are logged.
+**Returns:** `Promise<void>`, never rejects; errors are logged.
 
 ---
 
 ### `NotifySphere.destroy()`
 
-Unsubscribes all active listeners and resets internal state. Local only — the device stays linked to the user on the server. On sign-out, use [`logout()`](#notifyspherelogoutparams) instead.
+Unsubscribes all active listeners and resets internal state. Local only, the device stays linked to the user on the server. On sign-out, use [`logout()`](#notifyspherelogoutparams) instead.
 
 ```ts
 NotifySphere.destroy();
@@ -552,13 +552,13 @@ NotifySphere.destroy();
 
 ### `NotifySphere.checkApplicationPermission()`
 
-Requests notification permission from the OS and returns `true` if granted. Called automatically by `initialize()` — you only need to call this directly if you want to check permission status before initialising.
+Requests notification permission from the OS and returns `true` if granted. Called automatically by `initialize()`, you only need to call this directly if you want to check permission status before initialising.
 
 ---
 
 ## FCM Payload Format
 
-NotifySphere expects **mixed payloads** in production — i.e. send both a top-level `notification` field (for OS auto-display) AND a `data` field (for delivery tracking and routing). The SDK delegates background/terminated display to the OS and uses the JS background handler only to fire the delivery-confirmation API.
+NotifySphere expects **mixed payloads** in production, i.e. send both a top-level `notification` field (for OS auto-display) AND a `data` field (for delivery tracking and routing). The SDK delegates background/terminated display to the OS and uses the JS background handler only to fire the delivery-confirmation API.
 
 ```json
 {
@@ -582,12 +582,12 @@ NotifySphere expects **mixed payloads** in production — i.e. send both a top-l
 ```
 
 > **Why both `notification` and `data`?**
-> - The `notification` block lets the OS auto-display the push in background/terminated state with sound, channel, and icon set up automatically — no JS bundle has to load to show it. This is what makes notifications reliable when the app is killed.
+> - The `notification` block lets the OS auto-display the push in background/terminated state with sound, channel, and icon set up automatically, no JS bundle has to load to show it. This is what makes notifications reliable when the app is killed.
 > - The `data` block carries routing/tracking metadata (`notification_id`, `redirect_action`, etc.) that fires the JS background handler so the SDK can POST to the delivery-confirmation endpoint.
 >
-> **Don't worry about duplicates.** Since v1.2.5 the SDK no longer renders notifications from its background handler — display is delegated entirely to the OS. The handler only fires the delivery API. So you will never see two notifications for one push.
+> **Don't worry about duplicates.** Since v1.2.5 the SDK no longer renders notifications from its background handler, display is delegated entirely to the OS. The handler only fires the delivery API. So you will never see two notifications for one push.
 >
-> **Foreground behavior** is unchanged — the SDK draws notifications via Notifee when the app is in the foreground, since FCM doesn't auto-display there.
+> **Foreground behavior** is unchanged, the SDK draws notifications via Notifee when the app is in the foreground, since FCM doesn't auto-display there.
 
 ### Supported `data` fields
 
@@ -615,11 +615,11 @@ Check that `ic_stat_onesignal_default.png` exists at `android/app/src/main/res/d
 
 ### Delivery receipt fires in foreground but NOT in background or terminated state
 
-This is the most common integration bug. There are two independent causes — check both:
+This is the most common integration bug. There are two independent causes, check both:
 
 **1. Your FCM payload is not data-only.**
 
-Android FCM only invokes your JS background handler for **data-only messages** (no `notification` field at the top level). If your payload looks like this — it's broken:
+Android FCM only invokes your JS background handler for **data-only messages** (no `notification` field at the top level). If your payload looks like this, it's broken:
 
 ```json
 {
@@ -643,7 +643,7 @@ AppRegistry.registerComponent(appName, () => App);
 
 **3. Quick diagnostic.**
 
-Run `adb logcat | grep NotifySphere` while triggering a background notification. The SDK logs `[NotifySphere] background handler fired...` at the top of the handler. If you see this line but the receipt POST never goes out, check your `apiKey` and network. If you don't see it at all, the FCM payload is the cause (#1 above) — the OS swallowed the message and JS never ran.
+Run `adb logcat | grep NotifySphere` while triggering a background notification. The SDK logs `[NotifySphere] background handler fired...` at the top of the handler. If you see this line but the receipt POST never goes out, check your `apiKey` and network. If you don't see it at all, the FCM payload is the cause (#1 above), the OS swallowed the message and JS never ran.
 
 ### `async-storage` build error
 
@@ -678,47 +678,47 @@ Step-by-step fixes for common push errors, on the notifySphere blog:
 
 ### v1.2.6 (May 2026)
 
-- **Fix: duplicate / blank notifications in background and terminated state** — the JS background handler no longer renders notifications via Notifee at all. Display in background / terminated state is now delegated entirely to FCM (Android) / APNs (iOS), which auto-render notifications whenever the payload includes a top-level `notification` block. The handler is now single-purpose: fire the delivery-confirmation API. Previously, even with payload-shape checks, edge cases (e.g. `notification: { imageUrl: ... }` with no title/body, or backends sending both fields) caused the OS and Notifee to each post one notification — the user saw "one with the message, one blank". That category of bug is structurally impossible now.
-- **Payload format updated** — `README.md → FCM Payload Format` now documents **mixed payloads** (top-level `notification` + `data`) as the recommended shape. The earlier "data-only required" guidance has been dropped because the SDK no longer needs to draw the notification itself.
-- **`displayLocalNotification` is now public** — consumers who genuinely need data-only payloads (rare) can call `NotifySphere.displayLocalNotification(remoteMessage)` themselves from a `notifee.onBackgroundEvent` handler.
-- **Fix: no sound when no `channelId` is provided in the payload** — `channel_default` and channels created via `ensureChannel` were created without an explicit `sound` field. Android NotificationChannels are immutable after first creation, so if anything (e.g. the FCM library or a previous app version) created the channel silently first, every push to that channel stayed silent forever. The SDK now sets `sound: 'default'` explicitly so Notifee binds the channel to the system default ringtone.
-- **Fix: terminated-state notifications popping in and disappearing** — earlier development of v1.2.5 called `notifee.deleteChannel('channel_default')` inside `setBackgroundHandler` to migrate broken silent channels from v1.2.3 / v1.2.4. On Android, deleting a channel also cancels every active notification posted to it — so when FCM auto-displayed a notification in terminated state and our JS bundle then loaded and ran the migration a fraction of a second later, the notification was destroyed before the user could interact with it. The channel migration has been moved into `initialize()` (foreground-only, guarded by an AsyncStorage flag so it runs exactly once per install) and `setBackgroundHandler` now only calls the idempotent `notifee.createChannel`.
-- **One-time channel migration** — to undo the broken `channel_default` already on user devices from v1.2.3 / v1.2.4, `initialize()` runs a one-shot migration (delete + recreate the channel) the first time it executes on v1.2.5+, then sets `@notifysphere_channel_default_migrated_v1` in AsyncStorage so it never runs again. Users will hear the correct sound from the first push after the app is opened once on v1.2.5.
-- **Backend-configured channels** — `createChannelsFromConfig` now always passes an explicit `sound` value (`'default'`, `''` for None, or the custom filename) instead of omitting the field, for the same immutability reason as above.
+- **Fix: duplicate / blank notifications in background and terminated state**: the JS background handler no longer renders notifications via Notifee at all. Display in background / terminated state is now delegated entirely to FCM (Android) / APNs (iOS), which auto-render notifications whenever the payload includes a top-level `notification` block. The handler is now single-purpose: fire the delivery-confirmation API. Previously, even with payload-shape checks, edge cases (e.g. `notification: { imageUrl: ... }` with no title/body, or backends sending both fields) caused the OS and Notifee to each post one notification, the user saw "one with the message, one blank". That category of bug is structurally impossible now.
+- **Payload format updated**: `README.md → FCM Payload Format` now documents **mixed payloads** (top-level `notification` + `data`) as the recommended shape. The earlier "data-only required" guidance has been dropped because the SDK no longer needs to draw the notification itself.
+- **`displayLocalNotification` is now public**: consumers who genuinely need data-only payloads (rare) can call `NotifySphere.displayLocalNotification(remoteMessage)` themselves from a `notifee.onBackgroundEvent` handler.
+- **Fix: no sound when no `channelId` is provided in the payload**: `channel_default` and channels created via `ensureChannel` were created without an explicit `sound` field. Android NotificationChannels are immutable after first creation, so if anything (e.g. the FCM library or a previous app version) created the channel silently first, every push to that channel stayed silent forever. The SDK now sets `sound: 'default'` explicitly so Notifee binds the channel to the system default ringtone.
+- **Fix: terminated-state notifications popping in and disappearing**: earlier development of v1.2.5 called `notifee.deleteChannel('channel_default')` inside `setBackgroundHandler` to migrate broken silent channels from v1.2.3 / v1.2.4. On Android, deleting a channel also cancels every active notification posted to it, so when FCM auto-displayed a notification in terminated state and our JS bundle then loaded and ran the migration a fraction of a second later, the notification was destroyed before the user could interact with it. The channel migration has been moved into `initialize()` (foreground-only, guarded by an AsyncStorage flag so it runs exactly once per install) and `setBackgroundHandler` now only calls the idempotent `notifee.createChannel`.
+- **One-time channel migration**: to undo the broken `channel_default` already on user devices from v1.2.3 / v1.2.4, `initialize()` runs a one-shot migration (delete + recreate the channel) the first time it executes on v1.2.5+, then sets `@notifysphere_channel_default_migrated_v1` in AsyncStorage so it never runs again. Users will hear the correct sound from the first push after the app is opened once on v1.2.5.
+- **Backend-configured channels**: `createChannelsFromConfig` now always passes an explicit `sound` value (`'default'`, `''` for None, or the custom filename) instead of omitting the field, for the same immutability reason as above.
 
 ### v1.2.4 (May 2026)
 
-- **Hotfix: production API URL** — v1.2.3 was accidentally published with the staging URL (`apinotify.dothejob.in`) baked into the compiled `lib/`. v1.2.4 ships the correct production URL (`api.notifysphere.in`). All consumers on v1.2.3 must upgrade to v1.2.4 — no other code changes required.
+- **Hotfix: production API URL**: v1.2.3 was accidentally published with the staging URL (`apinotify.dothejob.in`) baked into the compiled `lib/`. v1.2.4 ships the correct production URL (`api.notifysphere.in`). All consumers on v1.2.3 must upgrade to v1.2.4, no other code changes required.
 
 ### v1.2.3 (May 2026)
 
-> ⚠️ **Do not use v1.2.3** — it shipped with the staging API URL. Upgrade directly to v1.2.4.
+> ⚠️ **Do not use v1.2.3**: it shipped with the staging API URL. Upgrade directly to v1.2.4.
 >
 > 🛠️ **This release requires changes to your `index.js` and `App.tsx`. `npm update` alone is not enough.** See [Upgrading from earlier versions](#upgrading-from-earlier-versions) for the diff.
 
-- **Fix: background & terminated-state delivery confirmation regression** — `setBackgroundHandler()` no longer requires asynchronous setup in `index.js`. The SDK now reads the cached `subscription_id` from AsyncStorage *inside* the handler, so consumers can (and must) call `setBackgroundHandler()` synchronously at the top of `index.js`.
-- **`setBackgroundHandler({ appId, baseUrl })`** — new optional fields so the SDK can derive the default `deliveryUrl` when launched from a killed state (where `initialize()` hasn't run).
-- **Diagnostic log** — `setBackgroundMessageHandler` now logs `[NotifySphere] background handler fired...` on every invocation to make it easy to verify the handler is wired up correctly via `adb logcat`.
+- **Fix: background & terminated-state delivery confirmation regression**: `setBackgroundHandler()` no longer requires asynchronous setup in `index.js`. The SDK now reads the cached `subscription_id` from AsyncStorage *inside* the handler, so consumers can (and must) call `setBackgroundHandler()` synchronously at the top of `index.js`.
+- **`setBackgroundHandler({ appId, baseUrl })`**: new optional fields so the SDK can derive the default `deliveryUrl` when launched from a killed state (where `initialize()` hasn't run).
+- **Diagnostic log**: `setBackgroundMessageHandler` now logs `[NotifySphere] background handler fired...` on every invocation to make it easy to verify the handler is wired up correctly via `adb logcat`.
 
 ### v1.2.0 (March 2026)
 
-- **Bearer token authentication** — all API endpoints now require an `apiKey` (Bearer token); added to `initialize()`, `registerDevice`, and `setBackgroundHandler()`
-- **Updated API URL structure** — endpoints now follow `client/{appId}/...` path pattern
-- **Fixed `registerDevice` URL** — corrected a template literal bug that was constructing an invalid URL
-- **Fixed `updateTags` URL** — removed incorrect `/apps/` path segment
-- **Dynamic tracking / delivery URLs** — `trackingUrl` and `deliveryUrl` are now built with `appId` at runtime rather than using static defaults
+- **Bearer token authentication**: all API endpoints now require an `apiKey` (Bearer token); added to `initialize()`, `registerDevice`, and `setBackgroundHandler()`
+- **Updated API URL structure**: endpoints now follow `client/{appId}/...` path pattern
+- **Fixed `registerDevice` URL**: corrected a template literal bug that was constructing an invalid URL
+- **Fixed `updateTags` URL**: removed incorrect `/apps/` path segment
+- **Dynamic tracking / delivery URLs**: `trackingUrl` and `deliveryUrl` are now built with `appId` at runtime rather than using static defaults
 
 ### v1.1.0 (January 2026)
 
-- **Delivery confirmation API** — fires in foreground, background, and terminated state
-- **Smart re-registration** — registration API only called when FCM token or user details change
-- **Automatic token refresh** — `onTokenRefresh` watcher re-registers without requiring another `initialize()` call
-- **`destroy()` method** — clean listener unsubscription on logout
-- **Configurable endpoints** — `baseUrl`, `trackingUrl`, `deliveryUrl` in `initialize()`
-- **`phone` changed to `string`** — prevents corruption of numbers with leading zeros
-- **`appId` stored internally** — `updateTags` no longer requires passing `appId` again
-- **`debug` flag** — all `console.log` calls gated behind `debug: true`
-- **Removed unused dependencies** — `react-native-device-info`, `react-native-localize`
+- **Delivery confirmation API**: fires in foreground, background, and terminated state
+- **Smart re-registration**: registration API only called when FCM token or user details change
+- **Automatic token refresh**: `onTokenRefresh` watcher re-registers without requiring another `initialize()` call
+- **`destroy()` method**: clean listener unsubscription on logout
+- **Configurable endpoints**: `baseUrl`, `trackingUrl`, `deliveryUrl` in `initialize()`
+- **`phone` changed to `string`**: prevents corruption of numbers with leading zeros
+- **`appId` stored internally**: `updateTags` no longer requires passing `appId` again
+- **`debug` flag**: all `console.log` calls gated behind `debug: true`
+- **Removed unused dependencies**: `react-native-device-info`, `react-native-localize`
 
 ### v1.0.1 (October 2025)
 
