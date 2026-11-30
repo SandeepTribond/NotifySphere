@@ -1,6 +1,6 @@
 {
   "name": "react-native-notify-sphere",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Official React Native SDK for notifySphere: push notifications with delivery and click tracking, WhatsApp Business API, deep linking, install attribution and in-app support. See https://notifysphere.net",
   "main": "./lib/module/index",
   "types": "lib/typescript/src/index.d.ts",
