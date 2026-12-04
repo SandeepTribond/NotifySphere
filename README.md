@@ -20,7 +20,8 @@ This SDK is part of [NotifySphere](https://notifysphere.net), a unified engageme
 8. [API Reference](#api-reference)
 9. [FCM Payload Format](#fcm-payload-format)
 10. [Troubleshooting](#troubleshooting)
-11. [Version History](#version-history)
+11. [Guides and free tools](#guides-and-free-tools)
+12. [Version History](#version-history)
 
 ---
 
@@ -671,6 +672,20 @@ Step-by-step fixes for common push errors, on the notifySphere blog:
 - [FCM SENDER_ID_MISMATCH and messaging/mismatched-credential](https://notifysphere.net/blog/fcm-sender-id-mismatch?utm_source=github&utm_medium=readme)
 - [POST_NOTIFICATIONS: Android 13 notification permission](https://notifysphere.net/blog/android-13-notification-permission?utm_source=github&utm_medium=readme)
 - [React Native push notifications: full setup guide](https://notifysphere.net/blog/react-native-push-notifications?utm_source=github&utm_medium=readme)
+
+---
+
+## Guides and free tools
+
+Step-by-step guides and browser tools from the NotifySphere team:
+
+- [React Native push notifications: setup for Android and iOS](https://notifysphere.net/blog/react-native-push-notifications)
+- [Fix "No APNS token specified before fetching FCM Token"](https://notifysphere.net/blog/no-apns-token-specified-before-fetching-fcm-token)
+- [APNs BadDeviceToken: causes and fix](https://notifysphere.net/blog/apns-bad-device-token)
+- [FCM "Requested entity was not found" (UNREGISTERED)](https://notifysphere.net/blog/fcm-unregistered-token)
+- [Android 13 notification permission (POST_NOTIFICATIONS)](https://notifysphere.net/blog/android-13-notification-permission)
+- [Push notification automation: 6 flows with examples](https://notifysphere.net/blog/push-notification-automation)
+- Free tools: [FCM payload builder](https://notifysphere.net/tools/fcm-payload-builder), [push notification preview](https://notifysphere.net/tools/push-notification-preview), [App Links and Universal Links generator](https://notifysphere.net/tools/app-links-generator)
 
 ---
 
